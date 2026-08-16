@@ -1,36 +1,37 @@
-const menuToggle = document.querySelector(".menu-toggle");
-const navLinks = document.querySelector(".nav-links");
+const header=document.getElementById("header");
+window.addEventListener("scroll",()=>header.classList.toggle("scrolled",window.scrollY>60));
 
-menuToggle.addEventListener("click", () => {
-  const open = navLinks.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", open);
-  menuToggle.textContent = open ? "✕" : "☰";
+const toggle=document.querySelector(".nav-toggle"),nav=document.querySelector(".nav-menu");
+toggle.addEventListener("click",()=>{const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",open)});
+document.querySelectorAll(".nav-menu a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
+
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible")}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+
+document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));tab.classList.add("active");
+  const filter=tab.dataset.filter;
+  document.querySelectorAll(".food-card").forEach(card=>card.classList.toggle("hide",filter!=="all"&&card.dataset.cat!==filter));
+}));
+
+const dateInput=document.getElementById("date");
+const today=new Date(); dateInput.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().split("T")[0];
+
+document.getElementById("enquiryForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim();
+  const date=document.getElementById("date").value,time=document.getElementById("time").value;
+  const guests=document.getElementById("guests").value,message=document.getElementById("message").value.trim();
+  const text=`Hi Urban Spice Café!%0A%0AI'd like to make an enquiry.%0A%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0ADate: ${encodeURIComponent(date)}%0ATime: ${encodeURIComponent(time)}%0AGuests: ${encodeURIComponent(guests)}%0AMessage: ${encodeURIComponent(message||"No special request")}`;
+  window.open(`https://wa.me/919876543210?text=${text}`,"_blank");
 });
 
-document.querySelectorAll(".nav-links a").forEach(link => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.textContent = "☰";
-  });
-});
-
-const tabs = document.querySelectorAll(".tab");
-const cards = document.querySelectorAll(".menu-card");
-
-tabs.forEach(tab => {
-  tab.addEventListener("click", () => {
-    tabs.forEach(item => item.classList.remove("active"));
-    tab.classList.add("active");
-
-    const category = tab.dataset.category;
-    cards.forEach(card => {
-      card.classList.toggle(
-        "hidden",
-        category !== "all" && card.dataset.category !== category
-      );
-    });
-  });
-});
-
-document.getElementById("year").textContent = new Date().getFullYear();
+const lightbox=document.getElementById("lightbox"),lightboxImg=document.getElementById("lightboxImg");
+document.querySelectorAll(".gallery-item").forEach(item=>item.addEventListener("click",()=>{
+  lightboxImg.src=item.dataset.full;lightbox.classList.add("open");lightbox.setAttribute("aria-hidden","false");
+}));
+function closeLightbox(){lightbox.classList.remove("open");lightbox.setAttribute("aria-hidden","true");lightboxImg.src=""}
+document.querySelector(".lightbox-close").addEventListener("click",closeLightbox);
+lightbox.addEventListener("click",e=>{if(e.target===lightbox)closeLightbox()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox()});
+document.getElementById("year").textContent=new Date().getFullYear();
